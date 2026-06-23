@@ -1,0 +1,154 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #88B986;
+  --color-secondary: #5E5350;
+  --color-primary-hover: #73a471;
+  --color-secondary-hover: #4a413f;
+  --color-primary-light: #e7f2e6;
+  --color-secondary-light: #eae6e5;
+  --color-najdi-gold: #c29d66;
+  --color-najdi-gold-hover: #b08d59;
+  --color-navy: #1a2744;
+  --color-navy-light: #243260;
+  --color-dark-clay: #5E5350;
+  --color-nature-green: #88B986;
+  --color-warm-off-white: #F9F8F4;
+}
+
+:root {
+  --background: #F9F8F4;
+  --foreground: #5E5350;
+}
+
+html {
+  background-color: #F9F8F4 !important;
+  color: var(--foreground);
+  transition: color 0.3s ease;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #F9F8F4 !important;
+  color: var(--foreground);
+  transition: color 0.3s ease;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #F9F8F4 !important;
+  background-image: none !important;
+}
+
+/* Custom font utilities */
+.font-cairo {
+  font-family: var(--font-cairo), system-ui, -apple-system, sans-serif;
+}
+
+.font-inter {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+/* Glassmorphism premium container cards */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f0ea;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #88B986;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #73a471;
+}
+
+/* Elegant text shadow */
+.text-glow {
+  text-shadow: 0 2px 20px rgba(136, 185, 134, 0.2);
+}
+
+/* Float animation for hero image */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Pulse glow for stats */
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* React Quill Custom Fonts */
+
+
+.ql-font-cairo {
+  font-family: var(--font-cairo), 'Cairo', sans-serif !important;
+}
+.ql-font-tajawal {
+  font-family: 'Tajawal', sans-serif !important;
+}
+.ql-font-arial {
+  font-family: Arial, sans-serif !important;
+}
+
+/* Default font (No class) */
+.ql-editor {
+  font-family: var(--font-cairo), system-ui, sans-serif;
+}
+
+/* Toolbar font picker styling */
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="cairo"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="cairo"]::before {
+  content: 'Cairo (كايرو)';
+  font-family: 'Cairo', sans-serif;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="tajawal"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="tajawal"]::before {
+  content: 'Tajawal (تجوّل)';
+  font-family: 'Tajawal', sans-serif;
+}
+.ql-snow .ql-picker.ql-font .ql-picker-label[data-value="arial"]::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item[data-value="arial"]::before {
+  content: 'Arial (أريال)';
+  font-family: Arial, sans-serif;
+}
+
+/* Default label */
+.ql-snow .ql-picker.ql-font .ql-picker-label::before,
+.ql-snow .ql-picker.ql-font .ql-picker-item::before {
+  content: 'الافتراضي';
+}
