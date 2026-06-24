@@ -19,7 +19,7 @@ const inter = Inter({
 export const metadata = {
   title: "جمعية الدعوة والإرشاد وتوعية الجاليات بالدرعية",
   description: "الموقع الرسمي لجمعية الدعوة والإرشاد وتوعية الجاليات بمحافظة الدرعية - نشر الوعي والتبصير بالدين الإسلامي الحنيف.",
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: "/icon.png" },
 };
 
 export default function RootLayout({ children }) {
