@@ -2,6 +2,7 @@ import { Cairo, Inter } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import AppLayoutWrapper from "@/components/AppLayoutWrapper";
+import { Analytics } from "@vercel/analytics/next";
 
 const cairo = Cairo({
   subsets: ["arabic"],
@@ -33,6 +34,7 @@ export default function RootLayout({ children }) {
         <LanguageProvider>
           <AppLayoutWrapper>{children}</AppLayoutWrapper>
         </LanguageProvider>
+        <Analytics />
       </body>
     </html>
   );
