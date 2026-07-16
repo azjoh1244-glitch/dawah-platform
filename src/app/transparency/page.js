@@ -23,6 +23,7 @@ export default function Transparency() {
     { id: 'financial', name: t('transparencyPage.categoryFinancial') },
     { id: 'governance', name: t('transparencyPage.categoryGovernance') },
     { id: 'regulations', name: t('transparencyPage.categoryRegulations') },
+    { id: 'minutes', name: t('transparencyPage.categoryMinutes') || (language === 'ar' ? 'المحاضر' : 'Meeting Minutes') },
   ];
 
   const filteredDocs = activeTab === 'all' 
@@ -78,12 +79,16 @@ export default function Transparency() {
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                         : doc.category === 'governance'
                         ? 'bg-blue-50 text-blue-700 border border-blue-100'
+                        : doc.category === 'minutes'
+                        ? 'bg-purple-50 text-purple-700 border border-purple-100'
                         : 'bg-amber-50 text-amber-700 border border-amber-100'
                     }`}>
                       {doc.category === 'financial' 
                         ? (language === 'ar' ? 'تقرير مالي' : 'Financial')
                         : doc.category === 'governance'
                         ? (language === 'ar' ? 'حوكمة وسياسات' : 'Governance')
+                        : doc.category === 'minutes'
+                        ? (language === 'ar' ? 'المحاضر' : 'Meeting Minutes')
                         : (language === 'ar' ? 'لوائح وأنظمة' : 'Regulations')}
                     </span>
                     <span className="text-[10px] font-semibold text-secondary/40 flex items-center gap-1">

@@ -1112,6 +1112,7 @@ export default function AdminDashboard() {
                       <option value="financial">تقرير مالي</option>
                       <option value="governance">سياسة حوكمة</option>
                       <option value="regulations">لائحة وأنظمة</option>
+                      <option value="minutes">محضر اجتماع</option>
                     </select>
                   </div>
                   <div className="space-y-1">
