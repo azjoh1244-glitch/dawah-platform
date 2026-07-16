@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { db } from '@/utils/db';
-import { auth } from '@/utils/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { supabase } from '@/utils/supabase';
 import { useRouter } from 'next/navigation';
 import { 
   CheckCircle, Trash2, Edit3, Plus, 
@@ -40,8 +39,8 @@ export default function AdminArticles() {
 
   // Auth check
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
         setIsAuthenticated(true);
         fetchData();
       } else {
@@ -49,7 +48,9 @@ export default function AdminArticles() {
       }
       setAuthLoading(false);
     });
-    return () => unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+    };
   }, [router]);
 
   const fetchData = async () => {

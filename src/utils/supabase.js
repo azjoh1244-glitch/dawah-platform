@@ -10,7 +10,10 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 // Singleton client – reused across the app
-export const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '');
+export const supabase = createClient(
+  supabaseUrl || 'https://placeholder.supabase.co', 
+  supabaseAnonKey || 'placeholder-key'
+);
 
 /**
  * Upload a file to Supabase Storage.

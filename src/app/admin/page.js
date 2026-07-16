@@ -3,17 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { db } from '@/utils/db';
-import { auth } from '@/utils/firebase';
-import { 
-  signInWithEmailAndPassword, 
-  signOut, 
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  updatePassword,
-  updateEmail,
-  reauthenticateWithCredential,
-  EmailAuthProvider
-} from 'firebase/auth';
+import { supabase } from '@/utils/supabase';
 import { 
   Lock, LogOut, CheckCircle, Trash2, Edit3, Plus, 
   FileText, BookOpen, Users, Newspaper, KeyRound, Loader2, Upload
@@ -67,17 +57,19 @@ export default function AdminDashboard() {
 
   // Auth State Listener
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
         setIsAuthenticated(true);
-        setNewEmail(user.email);
+        setNewEmail(session.user.email);
       } else {
         setIsAuthenticated(false);
       }
       setAuthLoading(false);
     });
 
-    return () => unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   // Fetch data from Firestore
@@ -124,25 +116,25 @@ export default function AdminDashboard() {
     setLoginError('');
     setAuthLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (err) {
-      // Auto-onboard: If the credentials are the default admin details and user is not found, register them!
-      if (email === 'azjoh1244@gmail.com' && password === 'diriyah2026') {
-        try {
-          await createUserWithEmailAndPassword(auth, email, password);
-          setAuthLoading(false);
-          return;
-        } catch (createErr) {
-          console.error("Auto creation of admin failed:", createErr);
-        }
-      }
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       
-      console.error("Login Error:", err);
-      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found') {
-        setLoginError(t('adminPage.loginError'));
-      } else {
-        setLoginError(language === 'ar' ? 'فشل تسجيل الدخول: ' + err.message : 'Login failed: ' + err.message);
+      if (error) {
+        // Auto-onboard fallback for demo
+        if (email === 'azjoh1244@gmail.com' && password === 'diriyah2026') {
+          const { error: signUpError } = await supabase.auth.signUp({ email, password });
+          if (signUpError) {
+            console.error("Auto creation of admin failed:", signUpError);
+          } else {
+             setAuthLoading(false);
+             return;
+          }
+        }
+        console.error("Login Error:", error);
+        setLoginError(t('adminPage.loginError') || error.message);
       }
+    } catch (err) {
+      console.error("Login Exception:", err);
+      setLoginError(language === 'ar' ? 'فشل تسجيل الدخول: ' + err.message : 'Login failed: ' + err.message);
     } finally {
       setAuthLoading(false);
     }
@@ -150,7 +142,7 @@ export default function AdminDashboard() {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await supabase.auth.signOut();
       setPassword('');
       setIsAuthenticated(false);
     } catch (err) {
@@ -507,21 +499,27 @@ export default function AdminDashboard() {
     }
 
     try {
-      const user = auth.currentUser;
-      if (!user) throw new Error("No user logged in");
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) throw new Error("No user logged in");
 
-      // Re-authenticate
-      const credential = EmailAuthProvider.credential(user.email, currentPassword);
-      await reauthenticateWithCredential(user, credential);
+      // Check current password logic requires signing in with password in Supabase
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword
+      });
 
-      // Update email if changed
-      if (newEmail && newEmail !== user.email) {
-        await updateEmail(user, newEmail);
+      if (reauthError) {
+        throw reauthError;
       }
 
-      // Update password if entered
-      if (newPassword) {
-        await updatePassword(user, newPassword);
+      // Update email and password
+      const updateData = {};
+      if (newEmail && newEmail !== user.email) updateData.email = newEmail;
+      if (newPassword) updateData.password = newPassword;
+
+      if (Object.keys(updateData).length > 0) {
+        const { error: updateError } = await supabase.auth.updateUser(updateData);
+        if (updateError) throw updateError;
       }
 
       setSettingsSuccess(language === 'ar' ? 'تم تحديث بيانات الحساب بنجاح!' : 'Account details updated successfully!');
@@ -530,7 +528,7 @@ export default function AdminDashboard() {
       setConfirmPassword('');
     } catch (err) {
       console.error(err);
-      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+      if (err.message?.includes('Invalid login credentials')) {
         setSettingsError(language === 'ar' ? 'كلمة المرور الحالية غير صحيحة!' : 'Current password is incorrect!');
       } else {
         setSettingsError(language === 'ar' ? 'حدث خطأ: ' + err.message : 'Error: ' + err.message);
